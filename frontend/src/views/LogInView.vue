@@ -3,7 +3,8 @@
 </script>
 
 <template>
-  <form class="card shadow-sm p-5 col-12 col-md-8 col-xl-4 w-m mx-auto mt-5 border-0 rounded-3">
+  {{ /* aide de l'ia pour la mise en forme (style) */ }}
+  <form class="card shadow-sm p-5 col-12 col-md-8 col-xl-4 w-m mx-auto mt-5 border-2 rounded-3 shadow-lg">
 
     <div class="form-group mb-5">
       <label for="UsernameInput" class="form-label">Email</label>
