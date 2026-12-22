@@ -17,7 +17,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
 import { CRUD } from "../database/database-connection.js";
-import { privateKey } from "../auth/private_key.js";
+
 
 /***********************************************************************************************************************
  *  Routes
