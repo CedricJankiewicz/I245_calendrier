@@ -4,15 +4,8 @@
  * Author :                 Cédric Jankiewicz
  * Creation date :          04.02.2026
  * Modified by :            Gatien Clerc
- * Modification date :      21.12.26
+ * Modification date :      22.12.26
  * Version :                1.0.0
- *----------------------------------------------------------------------------------------------------------------------
- * CHANGES (21.12.2026, Gatien Clerc) - routers aligned with create_db.sql :
- *  - Imports updated: calendars.js, boxes.js (was dlcs.js), contents.js (was genres.js) and
- *    boxes_contain_contents.js (was games_has_genres.js).
- *  - gamesRouter renamed calendarsRouter and mounted on /api/calendars (was /api/games).
- *  - /api/dlcs -> /api/boxes, /api/genres -> /api/contents, /api/games_has_genres -> /api/boxes_contain_contents.
- *  - /api and /api/users are unchanged.
  **********************************************************************************************************************/
 "use strict";
 
@@ -21,7 +14,6 @@
  **********************************************************************************************************************/
 import express from 'express';
 
-import apiUsersRouter from "./routes/api_users.js"
 import calendarsRouter from "./routes/calendars.js";
 import boxesRouter from "./routes/boxes.js";
 import usersRouter from "./routes/users.js";
@@ -49,7 +41,6 @@ app.get('/', (req, res) => {
 /***********************************************************************************************************************
  *  Routers
  **********************************************************************************************************************/
-app.use('/api', apiUsersRouter);
 app.use('/api/calendars', calendarsRouter);
 app.use('/api/boxes', boxesRouter);
 app.use('/api/users', usersRouter);

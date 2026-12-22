@@ -11,6 +11,9 @@
  *  - New function CRUD.getBoxesOfCalendar(calendarId): returns the boxes of a calendar, sorted by day, each one with
  *    its contents (LEFT JOIN boxes -> boxes_contain_contents -> contents, parameterised query). Used by
  *    GET /api/calendars/:id so that a calendar is returned with its boxes.
+ *  - (22.12.2026) Each content also carries link_id, the id of the row of boxes_contain_contents, so that a content
+ *    can be removed from a box (DELETE /api/boxes_contain_contents/:link_id).
+ *  - (22.12.2026) Removed createAPIUser and getAPIUser (and the bcrypt import): no authentication, no api_users table.
  *  - Nothing else changed.
  **********************************************************************************************************************/
 "use strict";
@@ -19,7 +22,6 @@
  *  Imports
  **********************************************************************************************************************/
 import mysql2 from "mysql2/promise";
-import bcrypt from 'bcrypt';
 
 /***********************************************************************************************************************
  *  Variables
@@ -60,17 +62,6 @@ const CRUD = {
         return {id: result.insertId, ...rows};
     },
 
-    /* SPECIFIC TO AUTH ***********************************************************************************************/
-    createAPIUser: async (username, password) => {
-        // Hashing the password
-        const hashPwd = await bcrypt.hash(password, 10)
-
-        // Example query: INSERT INTO api_users (username, password) VALUES ("myUsername", "myHashedPassword")
-        const [result] = await connection.query(
-            `INSERT INTO api_users (username, password) VALUES (?, ?)`,
-            [username, hashPwd]);
-        return {id: result.insertId, username}
-    },
 
     /*******************************************************************************************************************
      *  Read
@@ -96,31 +87,25 @@ const CRUD = {
     getBoxesOfCalendar: async (calendarId) => {
         // One row per (box, content); a box without content still appears once, with content_id = NULL
         const [rows] = await connection.query(
-            `SELECT b.id, b.title, b.day, b.calendar_id, c.id AS content_id, c.content
+            `SELECT b.id, b.title, b.day, b.calendar_id, bcc.id AS link_id, c.id AS content_id, c.content
              FROM boxes b
-             LEFT JOIN boxes_contain_contents bcc ON bcc.box_id = b.id
-             LEFT JOIN contents c ON c.id = bcc.content_id
+                      LEFT JOIN boxes_contain_contents bcc ON bcc.box_id = b.id
+                      LEFT JOIN contents c ON c.id = bcc.content_id
              WHERE b.calendar_id = ?
              ORDER BY b.day, b.id, c.id`, [calendarId]);
 
-        // Groups the rows by box: [{id, title, day, calendar_id, contents: [{id, content}]}]
+        // Groups the rows by box: [{id, title, day, calendar_id, contents: [{id, content, link_id}]}]
         const boxes = new Map();
         for (const row of rows) {
             if (!boxes.has(row.id)) {
                 boxes.set(row.id, {id: row.id, title: row.title, day: row.day, calendar_id: row.calendar_id,
                     contents: []});
             }
-            if (row.content_id !== null) boxes.get(row.id).contents.push({id: row.content_id, content: row.content});
+            if (row.content_id !== null) boxes.get(row.id).contents.push({id: row.content_id, content: row.content, link_id: row.link_id});
         }
         return [...boxes.values()];
     },
 
-    /* SPECIFIC TO AUTH ***********************************************************************************************/
-    getAPIUser: async (login) => {
-        // Example query: SELECT * from api_users WHERE username = "myUsername"
-        const [row] = await connection.query(`SELECT * FROM api_users WHERE username = ?`, [login]);
-        return row[0]
-    },
 
     /*******************************************************************************************************************
      *  Update

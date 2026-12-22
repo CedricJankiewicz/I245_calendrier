@@ -4,24 +4,23 @@
  * Author :                 Thierry Perroud
  * Creation date :          25.02.2026
  * Modified by :            Gatien Clerc
- * Modification date :      21.12.2026
- * Version :                1.0.0
+ * Modification date :      22.12.2026
+ * Version :                1.1.0
  *----------------------------------------------------------------------------------------------------------------------
  * CHANGES (21.12.2026) - adapted to create_db.sql, table `calendars` (id, name, link, user_id) :
  *  - Rewritten: it was a copy of the old "games" router (table "games", columns publisher_id/description/price).
  *    Every query now targets the table "calendars" with the columns name, link and user_id.
  *  - Validation fixed: removed the checks on variables that did not exist (publisher_id, description, price), which
  *    made POST crash. Now checks name (max 100), link (max 250) and user_id (positive integer).
- *  - Added the `auth` middleware on every route, like the other routers.
  *  - GET /:id : CRUD.getFromEntityById returns an array, so 404 is now returned when it is empty and the single object
  *    is sent otherwise.
  *  - "column" query parameter restricted to the real columns of the table.
  *  - Errors go through handleError (409 duplicate name, 400 unknown user_id).
  *  - DELETE now answers 204 without body.
- *  - Added the swagger documentation.
  *  - (22.12.2026) GET /:id now returns the calendar with its boxes: {id, name, link, user_id, boxes: [{id, title, day,
- *    calendar_id, contents: [{id, content}]}], sorted by day. Uses the new CRUD.getBoxesOfCalendar.
+ *    calendar_id, contents: [{id, content, link_id}]}], sorted by day. Uses the new CRUD.getBoxesOfCalendar.
  *  - (22.12.2026) GET / (list) also returns the boxes (with their contents) of each calendar, same format as GET /:id.
+ *  - (22.12.2026) Removed the `auth` middleware and the swagger comments: the API has no authentication.
  **********************************************************************************************************************/
 "use strict";
 
@@ -97,7 +96,7 @@ calendarsRouter.get("/", async (req, res) => {
     }
 });
 
-calendarsRouter.get("/:id",async (req, res) => {
+calendarsRouter.get("/:id", async (req, res) => {
     try {
         const id = Number(req.params.id);
         if (!Number.isInteger(id) || id < 1) {
