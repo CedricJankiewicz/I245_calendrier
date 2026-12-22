@@ -9,7 +9,7 @@ function open_box(index){
   show_overlay.value = true
   current_box.value = {
     title:"Title "+index,
-    text:"Une case trop bien"
+    text:"Lorem ipsum dolor sit amet, consectetur adipiscing elit. In quam metus, condimentum quis aliquam vitae, accumsan imperdiet arcu. Vestibulum aliquam non leo sed porttitor. Vivamus hendrerit erat sed ligula interdum, id sagittis neque ullamcorper. Suspendisse bibendum sem ut interdum vulputate."
   }
 }
 
