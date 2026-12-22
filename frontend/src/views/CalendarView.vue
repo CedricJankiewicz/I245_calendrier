@@ -1,17 +1,35 @@
 <script setup>
+import { ref } from "vue";
+import BoxInsideOverlay from "@/components/BoxInsideOverlay.vue";
+
+const show_overlay = ref(false);
+const current_box = ref({title:"None", text:"None"});
+
+function open_box(index){
+  show_overlay.value = true
+  current_box.value = {
+    title:"Title "+index,
+    text:"Une case trop bien"
+  }
+}
 
 </script>
 
 <template>
+  <!--
+  aide de l'ia pour la mise en forme (style)
+  aide de l'ia sur l'overlay
+-->
   <div class="container border border-2 rounded-3 shadow-lg p-3">
     <div class="row g-2">
       <div class="col-2" v-for="index in 24" :key="index">
-        <button class="square border border-2 rounded-3 shadow-lg fs-1" @click="console.log(index)">
+        <button class="square border border-2 rounded-3 shadow-lg fs-1" @click="open_box(index)">
           {{ index }}
         </button>
       </div>
     </div>
   </div>
+  <box-inside-overlay v-if="show_overlay" :content="current_box" @close-overlay="show_overlay = false"></box-inside-overlay>
 </template>
 
 <style scoped>
