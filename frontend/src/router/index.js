@@ -14,7 +14,7 @@ const router = createRouter({
       component: LogInView,
     },
     {
-      path: '/calendar/:id',
+      path: '/calendars/:id',
       name: 'calendar',
       component: CalendarView,
     },
