@@ -3,96 +3,123 @@
  * Description :            Application principale
  * Author :                 Cédric Jankiewicz
  * Creation date :          11.02.2026
- * Modified by :            -
- * Modification date :      -
- * Version :                0.1
+ * Modified by :            Gatien Clerc
+ * Modification date :      22.12.2026
+ * Version :                0.1.0
+ *----------------------------------------------------------------------------------------------------------------------
+ * CHANGES (22.12.2026) - adapted to create_db.sql (schema I245_Calendar) :
+ *  - USE `I245_Calendar` (was `videogames_platform`).
+ *  - Removed every old table of the video games project: Genres, Publishers, Games, DLCs, Games_has_Genres.
+ *  - Inserts are now in the order imposed by the foreign keys: users -> calendars -> boxes -> contents ->
+ *    boxes_contain_contents (before, calendars came first and its user_id was filled with a password hash).
+ *  - users : the INSERT was fixed. Columns (name, email, password, is_admin), is_admin is now a real boolean (TRUE)
+ *    instead of the string 'True'. The password hash of 'Test' is kept (clear password: Pa$$w0rd).
+ *  - calendars : user_id is now 1, the id of the user 'Test' (it contained a hash, which broke the foreign key).
+ *  - Removed the trailing commas before the next statement and the "#" comments placed after the ';' (invalid).
+ *  - New sample data: the calendar 'Test' is now complete, with its 24 boxes (days 1 to 24, table boxes), 24 different
+ *    contents (table contents) and one link per box (table boxes_contain_contents: box n contains content n).
+ *    The ids rely on AUTO_INCREMENT starting at 1, which is the case after create_db.sql (it drops and recreates
+ *    the schema).
+ *  - Removed the insert into API_Users : this table does not exist in create_db.sql.
  **********************************************************************************************************************/
 
-USE `videogames_platform`;
+USE `I245_Calendar`;
 
 -- -----------------------------------------------------
--- Genres
+-- users
 -- -----------------------------------------------------
-INSERT INTO Genres (name) VALUES
-                                  ('Action'),
-                                  ('Adventure'),
-                                  ('RPG'),
-                                  ('Strategy'),
-                                  ('Simulation'),
-                                  ('Indie');
+INSERT INTO users (name, email, password, is_admin) VALUES
+    ('Test', 'test@mail.com', '$2b$10$Pc1BVX67Nna29TbOlA.bGerpvqZpiMIiAlXidk6iguU5ZXPguZlgy', TRUE);  -- Pa$$w0rd
 
 -- -----------------------------------------------------
--- Publishers
+-- calendars
 -- -----------------------------------------------------
-INSERT INTO Publishers (username, email, password) VALUES
-                                                           ('EpicForge', 'contact@epicforge.com', '$2b$10$ysqvT4ggwWNyjPBmKYRoiOOqWm0Jgzqs85IA07US./zKNgEeSVhU2'),   #hashedpass1
-                                                           ('PixelWorks', 'support@pixelworks.com', '$2b$10$uJcaq.TG.X4f/YmkhswYa.feiFo1FlzmKSUfUHFcc6i0aijhbYfqW'), #hashedpass2
-                                                           ('NovaStudios', 'hello@novastudios.com', '$2b$10$g4yw/9dNh.5Y2H64Y9J2l.17k.UfREA6TocGDvfDwjjhPkpZusJ1.'); #hashedpass3
+INSERT INTO calendars (name, link, user_id) VALUES
+    ('Test', 'http://test', 1);
 
 -- -----------------------------------------------------
--- Users
+-- boxes : the 24 boxes of the calendar (one per day, from 1 to 24)
 -- -----------------------------------------------------
-INSERT INTO Users (username, email, password) VALUES
-                                                      ('playerOne', 'player1@mail.com', '$2b$10$qa2l.nxh.EYXdjDwMIITwe7.GRItI1LhUwTErcj5rxh1qZGUhNAhy'),             #userpass1
-                                                      ('gamerGirl', 'gamergirl@mail.com', '$2b$10$GfMQviKBX9yzkAA/JYrtf.NZuo/vLRGr.ChA/Ax71uLML5BbWBBr.'),           #userpass2
-                                                      ('noobMaster', 'noob@mail.com', '$2b$10$Sw7WNLawh0g9TC48U.ofAeDlmrIdTzjCrC0e7qJMoDwTP8rII9hAq'),               #userpass3
-                                                      ('proSlayer', 'pro@mail.com', '$2b$10$CGVn1VxphfwFIxo6m5IkKukSy/V/ZPHlzXhXKWWSsObDqJ0A2sRzm');                 #userpass4
+INSERT INTO boxes (title, day, calendar_id) VALUES
+                                                ('Case 1', 1, 1),
+                                                ('Case 2', 2, 1),
+                                                ('Case 3', 3, 1),
+                                                ('Case 4', 4, 1),
+                                                ('Case 5', 5, 1),
+                                                ('Case 6', 6, 1),
+                                                ('Case 7', 7, 1),
+                                                ('Case 8', 8, 1),
+                                                ('Case 9', 9, 1),
+                                                ('Case 10', 10, 1),
+                                                ('Case 11', 11, 1),
+                                                ('Case 12', 12, 1),
+                                                ('Case 13', 13, 1),
+                                                ('Case 14', 14, 1),
+                                                ('Case 15', 15, 1),
+                                                ('Case 16', 16, 1),
+                                                ('Case 17', 17, 1),
+                                                ('Case 18', 18, 1),
+                                                ('Case 19', 19, 1),
+                                                ('Case 20', 20, 1),
+                                                ('Case 21', 21, 1),
+                                                ('Case 22', 22, 1),
+                                                ('Case 23', 23, 1),
+                                                ('Case 24', 24, 1);
 
 -- -----------------------------------------------------
--- Games
+-- contents : 24 different contents
 -- -----------------------------------------------------
-INSERT INTO Games (publisher_id, name, description, price) VALUES
-                                                               (1, 'Blade of Eternity', 'An epic action RPG in a fantasy world', 49.99),
-                                                               (1, 'Steel Arena', 'Fast-paced multiplayer combat game', 29.99),
-                                                               (2, 'Mystic Valley', 'Relaxing adventure and exploration', 19.99),
-                                                               (3, 'Empire Architect', 'Build and manage your own empire', 39.99);
+INSERT INTO contents (content) VALUES
+                                   ('Un carré de chocolat'),
+                                   ('Une blague'),
+                                   ('Une petite surprise'),
+                                   ('Un bonbon à la menthe'),
+                                   ('Une citation du jour'),
+                                   ('Un autocollant'),
+                                   ('Une devinette'),
+                                   ('Un marque-page'),
+                                   ('Une pâte d''amande'),
+                                   ('Un défi du jour'),
+                                   ('Un bonhomme en pain d''épice'),
+                                   ('Une recette de biscuits'),
+                                   ('Un mot doux'),
+                                   ('Une boule de Noël miniature'),
+                                   ('Un jeu de morpion'),
+                                   ('Une cuillère de chocolat chaud'),
+                                   ('Un coloriage'),
+                                   ('Une chanson à écouter'),
+                                   ('Un sachet de thé'),
+                                   ('Une idée de balade'),
+                                   ('Un porte-clés'),
+                                   ('Une carte postale'),
+                                   ('Une étoile en papier'),
+                                   ('Le grand cadeau de Noël');
 
 -- -----------------------------------------------------
--- DLCs
+-- boxes_contain_contents : box n contains content n
 -- -----------------------------------------------------
-INSERT INTO DLCs (game_id, name, description, price) VALUES
-                                                         (1, 'Shadow Expansion', 'New storyline and dark powers', 14.99),
-                                                         (1, 'Golden Weapons Pack', 'Exclusive weapon skins', 4.99),
-                                                         (3, 'Mystic Pets', 'Cute companions for your journey', 6.99),
-                                                         (4, 'Advanced Buildings', 'Unlock high-level structures', 9.99);
-
--- -----------------------------------------------------
--- Games_has_Genres
--- -----------------------------------------------------
-INSERT INTO Games_has_Genres (game_id, genre_id) VALUES
-                                                     (1, 1), -- Action
-                                                     (1, 3), -- RPG
-                                                     (2, 1), -- Action
-                                                     (3, 2), -- Adventure
-                                                     (3, 6), -- Indie
-                                                     (4, 4); -- Strategy
-
--- -----------------------------------------------------
--- Users_has_Games
--- -----------------------------------------------------
-INSERT INTO Users_has_Games (user_id, game_id) VALUES
-                                                   (1, 1),
-                                                   (1, 3),
-                                                   (2, 1),
-                                                   (2, 2),
-                                                   (3, 3),
-                                                   (4, 1),
-                                                   (4, 2),
-                                                   (4, 4);
-
--- -----------------------------------------------------
--- Users_has_DLCs
--- -----------------------------------------------------
-INSERT INTO Users_has_DLCs (user_id, DLC_id) VALUES
-                                                 (1, 1),
-                                                 (1, 2),
-                                                 (2, 1),
-                                                 (3, 3),
-                                                 (4, 4);
-
--- -----------------------------------------------------
--- Api_Users
--- -----------------------------------------------------
-INSERT INTO API_Users (username, password) VALUES
-                                                 ('admin', '$2b$10$Pc1BVX67Nna29TbOlA.bGerpvqZpiMIiAlXidk6iguU5ZXPguZlgy'),     #Pa$$w0rd
-                                                 ('thierry', '$2b$10$ir3UkKn.Hq4Ladsvvh/YbOApUslqpUmq7TwDAfaS2hPrXCzu/kMP6');   #Pa$$w0rd
+INSERT INTO boxes_contain_contents (box_id, content_id) VALUES
+                                                            (1, 1),
+                                                            (2, 2),
+                                                            (3, 3),
+                                                            (4, 4),
+                                                            (5, 5),
+                                                            (6, 6),
+                                                            (7, 7),
+                                                            (8, 8),
+                                                            (9, 9),
+                                                            (10, 10),
+                                                            (11, 11),
+                                                            (12, 12),
+                                                            (13, 13),
+                                                            (14, 14),
+                                                            (15, 15),
+                                                            (16, 16),
+                                                            (17, 17),
+                                                            (18, 18),
+                                                            (19, 19),
+                                                            (20, 20),
+                                                            (21, 21),
+                                                            (22, 22),
+                                                            (23, 23),
+                                                            (24, 24);

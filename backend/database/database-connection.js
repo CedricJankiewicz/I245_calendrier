@@ -6,6 +6,12 @@
  * Modified by :            Gatien Clerc
  * Modification date :      21.12.2026
  * Version :                1.0.0
+ *----------------------------------------------------------------------------------------------------------------------
+ * CHANGES (22.12.2026, Gatien Clerc) :
+ *  - New function CRUD.getBoxesOfCalendar(calendarId): returns the boxes of a calendar, sorted by day, each one with
+ *    its contents (LEFT JOIN boxes -> boxes_contain_contents -> contents, parameterised query). Used by
+ *    GET /api/calendars/:id so that a calendar is returned with its boxes.
+ *  - Nothing else changed.
  **********************************************************************************************************************/
 "use strict";
 
@@ -85,6 +91,29 @@ const CRUD = {
         return row;
     },
 
+
+    /* SPECIFIC TO CALENDARS ******************************************************************************************/
+    getBoxesOfCalendar: async (calendarId) => {
+        // One row per (box, content); a box without content still appears once, with content_id = NULL
+        const [rows] = await connection.query(
+            `SELECT b.id, b.title, b.day, b.calendar_id, c.id AS content_id, c.content
+             FROM boxes b
+             LEFT JOIN boxes_contain_contents bcc ON bcc.box_id = b.id
+             LEFT JOIN contents c ON c.id = bcc.content_id
+             WHERE b.calendar_id = ?
+             ORDER BY b.day, b.id, c.id`, [calendarId]);
+
+        // Groups the rows by box: [{id, title, day, calendar_id, contents: [{id, content}]}]
+        const boxes = new Map();
+        for (const row of rows) {
+            if (!boxes.has(row.id)) {
+                boxes.set(row.id, {id: row.id, title: row.title, day: row.day, calendar_id: row.calendar_id,
+                    contents: []});
+            }
+            if (row.content_id !== null) boxes.get(row.id).contents.push({id: row.content_id, content: row.content});
+        }
+        return [...boxes.values()];
+    },
 
     /* SPECIFIC TO AUTH ***********************************************************************************************/
     getAPIUser: async (login) => {

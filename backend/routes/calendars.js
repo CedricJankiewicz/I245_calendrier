@@ -19,6 +19,9 @@
  *  - Errors go through handleError (409 duplicate name, 400 unknown user_id).
  *  - DELETE now answers 204 without body.
  *  - Added the swagger documentation.
+ *  - (22.12.2026) GET /:id now returns the calendar with its boxes: {id, name, link, user_id, boxes: [{id, title, day,
+ *    calendar_id, contents: [{id, content}]}], sorted by day. Uses the new CRUD.getBoxesOfCalendar.
+ *  - (22.12.2026) GET / (list) also returns the boxes (with their contents) of each calendar, same format as GET /:id.
  **********************************************************************************************************************/
 "use strict";
 
@@ -81,14 +84,20 @@ calendarsRouter.get("/", async (req, res) => {
         }
 
         const allCalendars = await CRUD.getAllFromEntity("calendars", column, filter, limit);
-        res.status(200).json(allCalendars);
+
+        // Each calendar is sent together with its boxes
+        const withBoxes = await Promise.all(allCalendars.map(async (calendar) => ({
+            ...calendar,
+            boxes: await CRUD.getBoxesOfCalendar(calendar.id)
+        })));
+        res.status(200).json(withBoxes);
     }
     catch (error) {
         handleError(res, error);
     }
 });
 
-calendarsRouter.get("/:id",  async (req, res) => {
+calendarsRouter.get("/:id",async (req, res) => {
     try {
         const id = Number(req.params.id);
         if (!Number.isInteger(id) || id < 1) {
@@ -99,7 +108,10 @@ calendarsRouter.get("/:id",  async (req, res) => {
         if (!calendars || calendars.length === 0) {
             return res.status(404).json({error: "Calendar not found."});
         }
-        res.status(200).json(calendars[0]);
+
+        // The calendar is sent together with its boxes
+        const boxes = await CRUD.getBoxesOfCalendar(id);
+        res.status(200).json({...calendars[0], boxes});
     }
     catch (error) {
         handleError(res, error);
